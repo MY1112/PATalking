@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "apps/desktop/src/**/*.ts",
+    "apps/desktop/src/**/*.tsx",
+    "packages/domain/src/**/*.ts",
+    "packages/providers/src/**/*.ts",
+    "packages/runtime/src/**/*.ts"
+  ]
+}
