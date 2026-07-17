@@ -7,7 +7,7 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "strict": true,
-    "types": ["node", "vite/client"],
+    "types": ["node"],
     "noEmit": true
   },
   "include": ["electron.vite.config.ts", "vitest.config.ts"]
