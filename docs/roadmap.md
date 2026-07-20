@@ -1,43 +1,43 @@
 # Roadmap
 
-每个阶段都应有独立的验收标准，未完成阶段不阻塞文档中对未来扩展点的描述。
+姣忎釜闃舵閮藉簲鏈夌嫭绔嬬殑楠屾敹鏍囧噯锛屾湭瀹屾垚闃舵涓嶉樆濉炴枃妗ｄ腑瀵规湭鏉ユ墿灞曠偣鐨勬弿杩般€?
 
-## Phase 0 — Architecture baseline
+## Phase 0 鈥?Architecture baseline
 
-交付：本组架构文档、Definition 示例、模块依赖图、ADR 规则。
+浜や粯锛氭湰缁勬灦鏋勬枃妗ｃ€丏efinition 绀轰緥銆佹ā鍧椾緷璧栧浘銆丄DR 瑙勫垯銆?
+楠屾敹锛氬洟闃熻兘鐢ㄦ枃妗ｅ洖绛斾竴娆¤繍琛屽浣曚粠妗岄潰鍒?Provider锛屽苟鑳借瘑鍒墍鏈夐珮椋庨櫓杈圭晫銆?
 
-验收：团队能用文档回答一次运行如何从桌面到 Provider，并能识别所有高风险边界。
+## Phase 1 鈥?Minimal Runtime
 
-## Phase 1 — Minimal Runtime
+浜や粯锛欴efinition/Schema 鏍￠獙銆佸崟 Workflow銆佷竴涓?Provider 濂戠害銆佺粨鏋勫寲 RunEvent銆佸唴缃腑鑻变簰璇?Agent銆?
+楠屾敹锛氱绾?fake Provider 鑳借繍琛屾垚鍔熴€佸け璐ュ拰鍙栨秷鍦烘櫙锛涙闈㈠彲鎻愪氦杈撳叆骞跺睍绀虹粨鏋溿€?
 
-交付：Definition/Schema 校验、单 Workflow、一个 Provider 契约、结构化 RunEvent、内置中英互译 Agent。
+## Phase 2 鈥?Agent management and Dynamic UI
 
-验收：离线 fake Provider 能运行成功、失败和取消场景；桌面可提交输入并展示结果。
+浜や粯锛欴efinition 鑽夌銆佺増鏈€佸鍏ュ鍑恒€佸姩鎬佽緭鍏ヨ緭鍑虹晫闈㈠拰杩愯鍘嗗彶銆?
+楠屾敹锛氭棤闇€鏂板涓氬姟浠ｇ爜鍗冲彲鏂板涓€涓枃鏈€荤粨 Agent銆?
 
-## Phase 2 — Agent management and Dynamic UI
+## Phase 3 鈥?Tools and Memory
 
-交付：Definition 草稿、版本、导入导出、动态输入输出界面和运行历史。
+浜や粯锛歍ool Registry銆佹潈闄愬拰瀹¤锛汼ession Memory 涓庣敤鎴峰垹闄?瀵煎嚭鑳藉姏銆?
+楠屾敹锛氫竴涓?Agent 鍙互鍙楁帶璇诲彇鏂囦欢鎴栧壀璐存澘锛屽苟鍦ㄦ巿鏉冭寖鍥村唴澶嶇敤浼氳瘽涓婁笅鏂囥€?
 
-验收：无需新增业务代码即可新增一个文本总结 Agent。
+## Phase 4 鈥?Workflow and Builder
 
-## Phase 3 — Tools and Memory
+浜や粯锛氭潯浠躲€佸鎵广€佹仮澶嶃€侀绠楋紱Agent Builder 鐢熸垚鍙牎楠岃崏绋裤€?
+楠屾敹锛氱敤鎴烽€氳繃鑷劧璇█鐢熸垚骞朵慨鏀逛竴涓姝ラ Agent锛屾墍鏈夐珮椋庨櫓鏉冮檺闇€纭銆?
 
-交付：Tool Registry、权限和审计；Session Memory 与用户删除/导出能力。
+## Phase 5 鈥?Plugin foundation
 
-验收：一个 Agent 可以受控读取文件或剪贴板，并在授权范围内复用会话上下文。
+浜や粯锛氱増鏈寲鎻掍欢 Manifest銆佽繘绋嬮殧绂汇€佽兘鍔涙敞鍐屻€佺鍚?淇′换绛栫暐鍜屽吋瀹规€ф鏌ャ€?
+楠屾敹锛氱涓夋柟鎻掍欢鍙坊鍔?Provider 鎴?Tool锛屼笉鑳界粫杩?Runtime 瀹夊叏杈圭晫銆?
 
-## Phase 4 — Workflow and Builder
+## 鏄庣‘鏆傜紦
 
-交付：条件、审批、恢复、预算；Agent Builder 生成可校验草稿。
+浜戠鍚屾銆佹彃浠跺競鍦恒€佸垎甯冨紡鎵ц銆佸绉熸埛璁¤垂銆佽嚜鍔ㄩ暱鏃堕棿鑷不寰幆銆傚彧鏈夊湪鐪熷疄浣跨敤鍦烘櫙璇佹槑闇€瑕佹椂鍐嶅崟鐙珛椤广€?
 
-验收：用户通过自然语言生成并修改一个多步骤 Agent，所有高风险权限需确认。
+## Model Management System（Phase 3 前置阶段）
 
-## Phase 5 — Plugin foundation
+交付：ModelProfile、默认模型、Agent 模型绑定、ModelResolver、ProviderRegistry、OpenAI/OpenAI Compatible/Ollama 适配器、llama.cpp 接口占位、安全 SecretStore、连接测试和模型设置 UI。
 
-交付：版本化插件 Manifest、进程隔离、能力注册、签名/信任策略和兼容性检查。
-
-验收：第三方插件可添加 Provider 或 Tool，不能绕过 Runtime 安全边界。
-
-## 明确暂缓
-
-云端同步、插件市场、分布式执行、多租户计费、自动长时间自治循环。只有在真实使用场景证明需要时再单独立项。
+验收：用户可以配置多个模型 Profile、设置默认模型、为 Agent 选择 Profile、测试连接；Runtime 不直接依赖具体 Provider，API Key 不出现在持久化数据或日志中。

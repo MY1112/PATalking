@@ -47,8 +47,11 @@ export interface AgentDefinitionInput {
     readonly entrypoint: string;
   };
   readonly modelPolicy: {
-    readonly providerRef: string;
-    readonly modelRef: string;
+    readonly profileRef?: string;
+    /** @deprecated Use profileRef and ModelResolver. */
+    readonly providerRef?: string;
+    /** @deprecated Use profileRef and ModelResolver. */
+    readonly modelRef?: string;
   };
   readonly tools?: readonly unknown[];
   readonly memoryPolicy?: Readonly<Record<string, JsonValue>>;
@@ -140,8 +143,6 @@ export function createAgentDefinition(input: AgentDefinitionInput): AgentDefinit
     issues.push('instructions.taskTemplate must not be empty');
   if (!input.runtime?.workflowTemplateRef) issues.push('runtime.workflowTemplateRef is required');
   if (!input.runtime?.entrypoint) issues.push('runtime.entrypoint is required');
-  if (!input.modelPolicy?.providerRef) issues.push('modelPolicy.providerRef is required');
-  if (!input.modelPolicy?.modelRef) issues.push('modelPolicy.modelRef is required');
   if (input.inputSchema.type !== 'object') issues.push('inputSchema root type must be object');
   if (input.outputSchema.type !== 'object') issues.push('outputSchema root type must be object');
 

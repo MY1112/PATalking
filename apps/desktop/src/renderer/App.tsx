@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AgentDefinition, JsonValue } from '../../../../packages/domain/src';
 import type { AgentDefinitionDraftWithPreview } from '../../../../packages/builder/src';
-
 import { createDemoAgentPlatformService } from '../application/agent-platform-service';
 import { AgentBuilderPanel } from './components/AgentBuilderPanel';
 import { AgentSidebar } from './components/AgentSidebar';
 import { DynamicInputForm } from './components/DynamicInputForm';
+import { ModelSettingsPanel } from './components/ModelSettingsPanel';
 import { ResultPanel } from './components/ResultPanel';
-import { APP_NAME } from '../shared/app-info';
+import { WindowTitleBar } from './components/WindowTitleBar';
 
 type ExecutionState = 'idle' | 'running' | 'success' | 'error';
 
@@ -27,6 +27,7 @@ function App(): JSX.Element {
   const [editingAgent, setEditingAgent] = useState<AgentDefinition | null>(null);
   const [editName, setEditName] = useState('');
   const [editDescription, setEditDescription] = useState('');
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const selectedAgent = agents.find((agent) => agent.id === selectedAgentId) ?? null;
 
   useEffect(() => {
@@ -36,10 +37,11 @@ function App(): JSX.Element {
         setAgents(loaded);
         setSelectedAgentId(loaded[0]?.id ?? null);
       })
-      .catch((reason: unknown) =>
-        setError(reason instanceof Error ? reason.message : '无法加载 Agents'),
-      );
+      .catch((reason: unknown) => {
+        setError(reason instanceof Error ? reason.message : 'Unable to load Agents');
+      });
   }, [service]);
+
   function selectAgent(agentId: string): void {
     setSelectedAgentId(agentId);
     setInputValues({});
@@ -47,11 +49,9 @@ function App(): JSX.Element {
     setExecutionState('idle');
     setError(null);
     setBuilderOpen(false);
+    setSettingsOpen(false);
   }
-  function updateInput(name: string, value: JsonValue): void {
-    setInputValues((current) => ({ ...current, [name]: value }));
-    setError(null);
-  }
+
   async function runAgent(): Promise<void> {
     if (!selectedAgent) return;
     setExecutionState('running');
@@ -63,9 +63,10 @@ function App(): JSX.Element {
       setExecutionState('success');
     } catch (reason) {
       setExecutionState('error');
-      setError(reason instanceof Error ? reason.message : 'Agent 执行失败');
+      setError(reason instanceof Error ? reason.message : 'Agent execution failed');
     }
   }
+
   async function generateAgent(): Promise<void> {
     setBuilderLoading(true);
     setBuilderError(null);
@@ -73,11 +74,12 @@ function App(): JSX.Element {
     try {
       setBuilderDraft(await service.generateAgent(builderDescription));
     } catch (reason) {
-      setBuilderError(reason instanceof Error ? reason.message : 'Agent 生成失败');
+      setBuilderError(reason instanceof Error ? reason.message : 'Agent generation failed');
     } finally {
       setBuilderLoading(false);
     }
   }
+
   async function confirmAgent(): Promise<void> {
     if (!builderDraft) return;
     try {
@@ -88,16 +90,18 @@ function App(): JSX.Element {
       setBuilderDescription('');
       selectAgent(saved.id);
     } catch (reason) {
-      setBuilderError(reason instanceof Error ? reason.message : 'Agent 保存失败');
+      setBuilderError(reason instanceof Error ? reason.message : 'Agent save failed');
     }
   }
+
   async function refreshAgents(): Promise<void> {
     try {
       setAgents(await service.refresh());
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '刷新失败');
+      setError(reason instanceof Error ? reason.message : 'Refresh failed');
     }
   }
+
   async function deleteAgent(agent: AgentDefinition): Promise<void> {
     try {
       await service.deleteAgent(agent.id, agent.version);
@@ -105,14 +109,16 @@ function App(): JSX.Element {
       setAgents(next);
       if (selectedAgentId === agent.id) selectAgent(next[0]?.id ?? '');
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '删除失败');
+      setError(reason instanceof Error ? reason.message : 'Delete failed');
     }
   }
+
   function startEdit(agent: AgentDefinition): void {
     setEditingAgent(agent);
     setEditName(agent.metadata.name);
     setEditDescription(agent.metadata.description ?? '');
   }
+
   async function saveEdit(): Promise<void> {
     if (!editingAgent) return;
     try {
@@ -122,132 +128,157 @@ function App(): JSX.Element {
       setAgents(await service.listAgents());
       setEditingAgent(null);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '编辑失败');
+      setError(reason instanceof Error ? reason.message : 'Edit failed');
     }
   }
 
   return (
     <main className="platform-shell">
-      <header className="topbar">
-        <div className="brand">
-          <span className="brand-orbit">✦</span>
-          <span>{APP_NAME}</span>
-          <span className="brand-badge">AI AGENT PLATFORM</span>
-        </div>
-        <span className="topbar-status">
-          <span className="status-dot" /> Local workspace
-        </span>
-      </header>
+      <WindowTitleBar />
       <div className="platform-layout">
-        <AgentSidebar
-          agents={agents}
-          selectedAgentId={selectedAgentId}
-          onSelect={selectAgent}
-          onCreate={() => {
-            setBuilderOpen(true);
-            setBuilderDraft(null);
-            setBuilderError(null);
-          }}
-          onRefresh={() => void refreshAgents()}
-          onDelete={(agent) => void deleteAgent(agent)}
-          onEdit={startEdit}
-        />
-        <section className="workspace">
-          {builderOpen ? (
-            <AgentBuilderPanel
-              description={builderDescription}
-              draft={builderDraft}
-              loading={builderLoading}
-              error={builderError}
-              onDescriptionChange={setBuilderDescription}
-              onGenerate={() => void generateAgent()}
-              onConfirm={() => void confirmAgent()}
-              onCancel={() => {
-                setBuilderOpen(false);
+        {settingsOpen ? (
+          <section className="workspace settings-workspace">
+            <div className="workspace-scroll">
+              <ModelSettingsPanel service={service} onClose={() => setSettingsOpen(false)} />
+            </div>
+          </section>
+        ) : (
+          <>
+            <AgentSidebar
+              agents={agents}
+              selectedAgentId={selectedAgentId}
+              onSelect={selectAgent}
+              onCreate={() => {
+                setBuilderOpen(true);
                 setBuilderDraft(null);
+                setBuilderError(null);
               }}
+              onRefresh={() => void refreshAgents()}
+              onDelete={(agent) => void deleteAgent(agent)}
+              onEdit={startEdit}
             />
-          ) : selectedAgent ? (
-            <>
-              <div className="workspace-heading">
-                <div>
-                  <p className="section-kicker">Current Agent</p>
-                  <h1>{selectedAgent.metadata.name}</h1>
-                  <p>{selectedAgent.metadata.description}</p>
-                </div>
-                <button
-                  className="secondary-button"
-                  type="button"
-                  onClick={() => startEdit(selectedAgent)}
-                >
-                  编辑 Agent
-                </button>
-              </div>
-              {error && <div className="error-banner">{error}</div>}
-              <div className="workspace-grid">
-                <section className="input-card">
-                  <div className="card-heading">
-                    <div>
-                      <p className="section-kicker">Input</p>
-                      <h2>告诉 Agent 你需要什么</h2>
+            <section className="workspace">
+              <div className="workspace-scroll">
+                {builderOpen ? (
+                  <AgentBuilderPanel
+                    description={builderDescription}
+                    draft={builderDraft}
+                    loading={builderLoading}
+                    error={builderError}
+                    onDescriptionChange={setBuilderDescription}
+                    onGenerate={() => void generateAgent()}
+                    onConfirm={() => void confirmAgent()}
+                    onCancel={() => {
+                      setBuilderOpen(false);
+                      setBuilderDraft(null);
+                    }}
+                  />
+                ) : selectedAgent ? (
+                  <>
+                    <div className="workspace-heading">
+                      <div>
+                        <p className="section-kicker">Current Agent</p>
+                        <h1>{selectedAgent.metadata.name}</h1>
+                        <p>{selectedAgent.metadata.description}</p>
+                      </div>
+                      <div className="workspace-heading-actions">
+                        <button
+                          className="secondary-button"
+                          type="button"
+                          onClick={() => setSettingsOpen(true)}
+                        >
+                          Model settings
+                        </button>
+                        <button
+                          className="secondary-button"
+                          type="button"
+                          onClick={() => startEdit(selectedAgent)}
+                        >
+                          Edit Agent
+                        </button>
+                      </div>
                     </div>
+                    {error && <div className="error-banner">{error}</div>}
+                    <div className="workspace-grid">
+                      <section className="input-card">
+                        <div className="card-heading">
+                          <div>
+                            <p className="section-kicker">Input</p>
+                            <h2>Tell the Agent what you need</h2>
+                          </div>
+                          <button
+                            className="text-button"
+                            type="button"
+                            aria-label="Clear input"
+                            onClick={() => {
+                              setInputValues({});
+                              setError(null);
+                            }}
+                          >
+                            Clear
+                          </button>
+                        </div>
+                        <div className="card-scroll">
+                          <DynamicInputForm
+                            schema={selectedAgent.inputSchema}
+                            values={inputValues}
+                            disabled={executionState === 'running'}
+                            onChange={(name, value) =>
+                              setInputValues((current) => ({ ...current, [name]: value }))
+                            }
+                          />
+                        </div>
+                        <div className="card-footer">
+                          <button
+                            className="run-button"
+                            type="button"
+                            disabled={executionState === 'running'}
+                            onClick={() => void runAgent()}
+                          >
+                            {executionState === 'running' ? (
+                              <>
+                                <span className="spinner" /> Running...
+                              </>
+                            ) : (
+                              <>
+                                Run Agent <span>→</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </section>
+                      <section className="result-card">
+                        <div className="card-heading">
+                          <div>
+                            <p className="section-kicker">Result</p>
+                            <h2>Execution result</h2>
+                          </div>
+                          {executionState === 'success' && (
+                            <span className="success-label">Completed</span>
+                          )}
+                        </div>
+                        <ResultPanel result={result} />
+                      </section>
+                    </div>
+                  </>
+                ) : (
+                  <div className="no-agent">
+                    <span>✦</span>
+                    <h1>Select an Agent to begin</h1>
+                    <p>Choose an Agent from the sidebar or create a new one.</p>
                     <button
-                      className="text-button"
+                      className="primary-button"
                       type="button"
-                      onClick={() => {
-                        setInputValues({});
-                        setError(null);
-                      }}
+                      onClick={() => setBuilderOpen(true)}
                     >
-                      清空
+                      Create Agent
                     </button>
                   </div>
-                  <DynamicInputForm
-                    schema={selectedAgent.inputSchema}
-                    values={inputValues}
-                    disabled={executionState === 'running'}
-                    onChange={updateInput}
-                  />
-                  <button
-                    className="run-button"
-                    type="button"
-                    disabled={executionState === 'running'}
-                    onClick={() => void runAgent()}
-                  >
-                    {executionState === 'running' ? (
-                      <>
-                        <span className="spinner" /> 执行中…
-                      </>
-                    ) : (
-                      <>
-                        运行 Agent <span>→</span>
-                      </>
-                    )}
-                  </button>
-                </section>
-                <section className="result-card">
-                  <div className="card-heading">
-                    <div>
-                      <p className="section-kicker">Result</p>
-                      <h2>执行结果</h2>
-                    </div>
-                    {executionState === 'success' && <span className="success-label">完成</span>}
-                  </div>
-                  <ResultPanel result={result} />
-                </section>
+                )}
               </div>
-            </>
-          ) : (
-            <div className="no-agent">
-              <span>✦</span>
-              <h1>选择一个 Agent 开始</h1>
-              <p>从左侧选择已有 Agent，或创建一个新的 Agent。</p>
-              <button className="primary-button" type="button" onClick={() => setBuilderOpen(true)}>
-                创建 Agent
-              </button>
-            </div>
-          )}
-        </section>
+            </section>
+          </>
+        )}
       </div>
       {editingAgent && (
         <div className="modal-backdrop">
@@ -255,18 +286,23 @@ function App(): JSX.Element {
             <div className="modal-heading">
               <div>
                 <p className="section-kicker">Edit Agent</p>
-                <h2>编辑 Agent</h2>
+                <h2>Agent details</h2>
               </div>
-              <button className="icon-button" type="button" onClick={() => setEditingAgent(null)}>
+              <button
+                className="icon-button"
+                type="button"
+                aria-label="Close edit dialog"
+                onClick={() => setEditingAgent(null)}
+              >
                 ×
               </button>
             </div>
             <label className="field">
-              <span className="field-label">名称</span>
+              <span className="field-label">Name</span>
               <input value={editName} onChange={(event) => setEditName(event.target.value)} />
             </label>
             <label className="field">
-              <span className="field-label">描述</span>
+              <span className="field-label">Description</span>
               <textarea
                 rows={3}
                 value={editDescription}
@@ -279,7 +315,7 @@ function App(): JSX.Element {
                 type="button"
                 onClick={() => setEditingAgent(null)}
               >
-                取消
+                Cancel
               </button>
               <button
                 className="primary-button"
@@ -287,7 +323,7 @@ function App(): JSX.Element {
                 disabled={!editName.trim()}
                 onClick={() => void saveEdit()}
               >
-                保存修改
+                Save changes
               </button>
             </div>
           </section>

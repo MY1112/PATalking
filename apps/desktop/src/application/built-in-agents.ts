@@ -16,88 +16,88 @@ export const TRANSLATION_AGENT = createAgentDefinition({
   kind: 'task',
   metadata: {
     name: '中英互译',
-    description: '在中文和英文之间进行清晰、自然的文本翻译。',
+    description: 'Translate text between Chinese and English.',
     tags: ['builtin', 'translation'],
   },
   inputSchema: {
     type: 'object',
     properties: {
-      text: { type: 'string', description: '待翻译文本' },
-      targetLanguage: { type: 'string', description: '目标语言' },
+      text: { type: 'string', description: 'Text to translate' },
+      targetLanguage: { type: 'string', description: 'Target language' },
     },
     required: ['text', 'targetLanguage'],
   },
   outputSchema: {
     type: 'object',
-    properties: { translation: { type: 'string', description: '翻译结果' } },
+    properties: { translation: { type: 'string', description: 'Translation result' } },
     required: ['translation'],
   },
   instructions: {
-    system: 'Translate the user text accurately and naturally into the target language.',
+    system:
+      'Translate the user text accurately and naturally into the target language. Return only a JSON object with a string field named translation.',
     taskTemplate: 'Translate {{input.text}} into {{input.targetLanguage}}.',
   },
   runtime: { workflowTemplateRef: 'workflow.single-model@1', entrypoint: 'main' },
-  modelPolicy: { providerRef: 'demo', modelRef: 'ui' },
+  modelPolicy: {},
 });
-
 export const COURSE_REVIEW_AGENT = createAgentDefinition({
   schemaVersion: '1.1',
   id: 'builtin.course-review',
   version: 1,
   kind: 'task',
   metadata: {
-    name: '英文课程评价 · Course Review',
-    description: '根据学生的课程表现生成专业的英文课程评价。',
+    name: '英文课程评价 - Course Review',
+    description: 'Generate a professional English course review.',
     tags: ['builtin', 'education', 'writing'],
   },
   inputSchema: {
     type: 'object',
     properties: {
-      studentName: { type: 'string', description: '学生姓名' },
-      courseContent: { type: 'string', description: '课程内容' },
-      performance: { type: 'string', description: '课堂表现' },
-      strengths: { type: 'string', description: '学生优点' },
-      improvements: { type: 'string', description: '需要改进的地方' },
+      studentName: { type: 'string' },
+      courseContent: { type: 'string' },
+      performance: { type: 'string' },
+      strengths: { type: 'string' },
+      improvements: { type: 'string' },
     },
     required: ['studentName', 'courseContent', 'performance', 'strengths', 'improvements'],
   },
   outputSchema: {
     type: 'object',
-    properties: { review: { type: 'string', description: '英文课程评价' } },
+    properties: { review: { type: 'string', description: 'English course review' } },
     required: ['review'],
   },
   instructions: {
     system:
-      'Write a professional, encouraging English course review using all provided student details.',
+      'Write a professional, encouraging English course review using all provided student details. Return only a JSON object with a string field named review.',
     taskTemplate:
       'Write a course review for {{input.studentName}} based on {{input.courseContent}}.',
   },
   runtime: { workflowTemplateRef: 'workflow.single-model@1', entrypoint: 'main' },
-  modelPolicy: { providerRef: 'demo', modelRef: 'ui' },
+  modelPolicy: {},
 });
-
 const SUMMARY_AGENT_TEMPLATE = createAgentDefinition({
   schemaVersion: '1.1',
   id: 'generated.summary',
   version: 1,
   kind: 'task',
-  metadata: { name: '文本总结', description: '提取文本中的重点并生成简洁总结。' },
+  metadata: { name: '文本总结', description: 'Summarize the key points of text.' },
   inputSchema: {
     type: 'object',
-    properties: { text: { type: 'string', description: '待总结文本' } },
+    properties: { text: { type: 'string', description: 'Text to summarize' } },
     required: ['text'],
   },
   outputSchema: {
     type: 'object',
-    properties: { summary: { type: 'string', description: '文本总结' } },
+    properties: { summary: { type: 'string', description: 'Summary' } },
     required: ['summary'],
   },
   instructions: {
-    system: 'Summarize the source text accurately and concisely.',
+    system:
+      'Summarize the source text accurately and concisely. Return only a JSON object with a string field named summary.',
     taskTemplate: 'Summarize {{input.text}}.',
   },
   runtime: { workflowTemplateRef: 'workflow.single-model@1', entrypoint: 'main' },
-  modelPolicy: { providerRef: 'demo', modelRef: 'ui' },
+  modelPolicy: {},
 });
 const COURSE_REVIEW_TEMPLATE = createAgentDefinition({
   ...COURSE_REVIEW_AGENT,
@@ -111,7 +111,10 @@ const BUILDER_TEMPLATES: readonly {
   readonly keywords: readonly string[];
   readonly definition: AgentDefinition;
 }[] = [
-  { keywords: ['课程', '学生', '课堂', 'course', 'student'], definition: COURSE_REVIEW_TEMPLATE },
+  {
+    keywords: ['课程', '学生', '课堂', '璇剧', '瀛︾敓', 'course', 'student'],
+    definition: COURSE_REVIEW_TEMPLATE,
+  },
   { keywords: ['翻译', 'translate', 'translation'], definition: TRANSLATION_TEMPLATE },
   { keywords: ['总结', '摘要', 'summary', 'summarize'], definition: SUMMARY_AGENT_TEMPLATE },
 ];
@@ -133,7 +136,7 @@ function demoOutput(request: LlmRequest): JsonValue {
   const input = isRecord(request.input) ? request.input : {};
   const inputText = Object.values(input)
     .filter((value): value is string => typeof value === 'string')
-    .join('；');
+    .join('; ');
   const output: Record<string, JsonValue> = {};
   for (const [name, schema] of Object.entries(request.outputSchema.properties ?? {})) {
     if (schema.type === 'number') output[name] = 5;

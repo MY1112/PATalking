@@ -9,6 +9,7 @@ interface Props {
   onDelete: (agent: AgentDefinition) => void;
   onEdit: (agent: AgentDefinition) => void;
 }
+
 export function AgentSidebar({
   agents,
   selectedAgentId,
@@ -23,56 +24,69 @@ export function AgentSidebar({
       <div className="sidebar-heading">
         <div>
           <p className="section-kicker">Workspace</p>
-          <h2>我的 Agents</h2>
+          <h2>My Agents</h2>
+          <span className="sidebar-count">{agents.length} configured</span>
         </div>
-        <button className="icon-button" type="button" onClick={onRefresh} aria-label="刷新 Agents">
+        <button
+          className="icon-button"
+          type="button"
+          onClick={onRefresh}
+          aria-label="Refresh Agents"
+          title="Refresh Agents"
+        >
           ↻
         </button>
       </div>
-      <div className="agent-list">
-        {agents.length === 0 ? (
-          <div className="empty-card">
-            <span className="empty-icon">✦</span>
-            <p>还没有 Agent</p>
-            <small>创建一个属于你的 Agent</small>
-          </div>
-        ) : (
-          agents.map((agent) => (
-            <div
-              className={`agent-list-item ${selectedAgentId === agent.id ? 'is-selected' : ''}`}
-              key={`${agent.id}@${agent.version}`}
-            >
-              <button className="agent-select" type="button" onClick={() => onSelect(agent.id)}>
-                <span className="agent-mark">{agent.metadata.name.slice(0, 1)}</span>
-                <span className="agent-copy">
-                  <strong>{agent.metadata.name}</strong>
-                  <small>{agent.metadata.description}</small>
-                </span>
-              </button>
-              <div className="agent-actions">
-                <button
-                  type="button"
-                  onClick={() => onEdit(agent)}
-                  aria-label={`编辑 ${agent.metadata.name}`}
-                >
-                  ⋯
+      <div className="agent-list-scroll">
+        <div className="agent-list">
+          {agents.length === 0 ? (
+            <div className="empty-card">
+              <span className="empty-icon">✦</span>
+              <p>No Agents yet</p>
+              <small>Create your first Agent to get started.</small>
+            </div>
+          ) : (
+            agents.map((agent) => (
+              <div
+                className={`agent-list-item ${selectedAgentId === agent.id ? 'is-selected' : ''}`}
+                key={`${agent.id}@${agent.version}`}
+              >
+                <button className="agent-select" type="button" onClick={() => onSelect(agent.id)}>
+                  <span className="agent-mark">{agent.metadata.name.slice(0, 1)}</span>
+                  <span className="agent-copy">
+                    <strong>{agent.metadata.name}</strong>
+                    <small>{agent.metadata.description}</small>
+                  </span>
                 </button>
-                {!agent.id.startsWith('builtin.') && (
+                <div className="agent-actions">
                   <button
                     type="button"
-                    onClick={() => onDelete(agent)}
-                    aria-label={`删除 ${agent.metadata.name}`}
+                    onClick={() => onEdit(agent)}
+                    aria-label={`Edit ${agent.metadata.name}`}
+                    title="Edit"
                   >
-                    ×
+                    ✎
                   </button>
-                )}
+                  {!agent.id.startsWith('builtin.') && (
+                    <button
+                      type="button"
+                      onClick={() => onDelete(agent)}
+                      aria-label={`Delete ${agent.metadata.name}`}
+                      title="Delete"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          ))
-        )}
+            ))
+          )}
+        </div>
       </div>
       <button className="create-agent-button" type="button" onClick={onCreate}>
-        <span>＋</span> 创建 Agent
+        <span>+</span>
+        <strong>Create Agent</strong>
+        <small>Describe what you want to build</small>
       </button>
     </aside>
   );

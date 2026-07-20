@@ -1,0 +1,17 @@
+.settings-workspace {
+  grid-column: 1 / -1;
+}
+
+.settings-workspace .workspace-scroll {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-right: 64px;
+  padding-left: 64px;
+}
+
+@media (max-width: 1120px) {
+  .settings-workspace .workspace-scroll {
+    padding-right: 32px;
+    padding-left: 32px;
+  }
+}

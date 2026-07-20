@@ -1,0 +1,77 @@
+.model-settings {
+  max-width: 940px;
+  margin: 0 auto;
+}
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-start;
+  margin-bottom: 26px;
+}
+.settings-header p:not(.section-kicker) {
+  color: #8993a8;
+  font-size: 0.88rem;
+}
+.profile-list {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.profile-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: center;
+  padding: 17px 18px;
+  border: 1px solid #282f3e;
+  border-radius: 13px;
+  background: #171c26;
+}
+.profile-row strong,
+.profile-row small {
+  display: block;
+}
+.profile-row small {
+  color: #8993a8;
+  margin-top: 5px;
+  font-size: 0.74rem;
+}
+.profile-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.settings-form {
+  display: grid;
+  gap: 15px;
+  max-width: 620px;
+  padding: 22px;
+  border: 1px solid #282f3e;
+  border-radius: 16px;
+  background: #171c26;
+}
+.settings-form .card-heading {
+  padding-bottom: 12px;
+}
+.settings-form select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #303849;
+  border-radius: 10px;
+  color: #e5e8f1;
+  background: #0f131b;
+}
+.settings-status {
+  margin-bottom: 16px;
+  padding: 11px 13px;
+  border: 1px solid #394775;
+  border-radius: 10px;
+  color: #aab6ff;
+  background: #17203a;
+  font-size: 0.8rem;
+}
+.danger-text {
+  color: #ef9aa5;
+}
